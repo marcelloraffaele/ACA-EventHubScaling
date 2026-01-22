@@ -1,5 +1,5 @@
 ### Producer test client (REST Client)
-@baseUrl = http://localhost:8080
+@baseUrl = http://localhost:9000
 
 ### Get UI
 GET {{baseUrl}}/
@@ -27,6 +27,6 @@ POST {{baseUrl}}/api/sendBulkMessages
 Content-Type: application/json
 
 {
-  "message": "bulk message",
-  "count": 3
+  "message": "Test bulk 1",
+  "count": 5
 }

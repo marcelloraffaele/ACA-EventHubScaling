@@ -20,6 +20,18 @@ py producer/app.py
 # Build the producer image locally
 docker build -t producer:v1 .
 # Run the producer container locally
-docker run --rm --env-file .env -p 8080:8080 producer:v1 
+docker run --rm --env-file .env -p 9000:8080 producer:v1 
 
 ```
+
+### consumer
+
+```bash
+pip install -r consumer/requirements.txt
+py consumer/app.py
+
+
+# Build the consumer image locally
+docker build -t consumer:v1 .
+# Run the consumer container locally
+docker run --rm --env-file .env -p 8080:8080 consumer:v1 

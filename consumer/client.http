@@ -1,0 +1,23 @@
+### Consumer test client (REST Client)
+@baseUrl = http://localhost:8080
+
+### Get UI
+GET {{baseUrl}}/
+
+### Get OpenAPI spec
+GET {{baseUrl}}/openapi.json
+
+### Swagger UI
+GET {{baseUrl}}/docs
+
+### Health checks (default should be 200)
+GET {{baseUrl}}/liveness
+GET {{baseUrl}}/readiness
+GET {{baseUrl}}/started
+
+### Get latest messages read from Event Hub
+GET {{baseUrl}}/api/messages
+
+# Notes:
+# - This client targets the consumer app in `consumer/app.py`.
+# - The POST send endpoints belong to the producer and were removed here.
