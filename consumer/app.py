@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from flask_swagger_ui import get_swaggerui_blueprint
 
 from azure.eventhub import EventHubConsumerClient, TransportType
+from azure.eventhub.extensions.checkpointstoreblob import BlobCheckpointStore
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -14,6 +15,8 @@ CONNECTION_STR = os.getenv("EVENT_HUB_CONN_STR")
 EVENTHUB_NAME = os.getenv("EVENT_HUB_NAME")
 CONSUMER_GROUP = os.getenv("EVENT_HUB_CONSUMER_GROUP", "$Default")
 TRANSPORT = os.getenv("EVENT_HUB_TRANSPORT", "amqp")
+storage_connection_str = os.getenv("STORAGE_CONNECTION_STR")
+container_name = os.getenv("STORAGE_CONTAINER_NAME")
 
 _messages = deque(maxlen=100)
 _messages_lock = threading.Lock()
@@ -47,6 +50,8 @@ def _on_event(partition_context, event):
 
     print(payload, flush=True)
     _append_message(payload, partition_context.partition_id, event.sequence_number, event.enqueued_time)
+    # Update checkpoint in the blob store so that the app can resume from this point if restarted.
+    partition_context.update_checkpoint(event)  # Or update_checkpoint every N events for better performance.
 
 
 def _start_receiver_loop():
@@ -58,11 +63,17 @@ def _start_receiver_loop():
         print("Missing EVENT_HUB_CONN_STR or EVENT_HUB_NAME. Receiver not started.", flush=True)
         return
 
+    checkpoint_store = BlobCheckpointStore.from_connection_string(
+        storage_connection_str,
+        container_name
+    )
+
     client = EventHubConsumerClient.from_connection_string(
         conn_str=CONNECTION_STR,
         eventhub_name=EVENTHUB_NAME,
         consumer_group=CONSUMER_GROUP,
         transport_type=_get_transport_type(),
+        checkpoint_store=checkpoint_store,
     )
 
     def _run():

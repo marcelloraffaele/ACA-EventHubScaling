@@ -3,3 +3,4 @@ flask-swagger-ui
 azure-eventhub
 python-dotenv
 websocket-client
+azure-eventhub-checkpointstoreblob

@@ -27,6 +27,6 @@ POST {{baseUrl}}/api/sendBulkMessages
 Content-Type: application/json
 
 {
-  "message": "Test bulk 1",
-  "count": 5
+  "message": "Test",
+  "count": 20
 }
