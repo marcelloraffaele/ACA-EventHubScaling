@@ -1,0 +1,32 @@
+### Producer test client (REST Client)
+@baseUrl = http://localhost:8080
+
+### Get UI
+GET {{baseUrl}}/
+
+### Get OpenAPI spec
+GET {{baseUrl}}/openapi.json
+
+### Health checks (default should be 200)
+GET {{baseUrl}}/liveness
+### 
+GET {{baseUrl}}/readiness
+### 
+GET {{baseUrl}}/started
+
+### Send message (requires EVENT_HUB_CONN_STR + EVENT_HUB_NAME configured)
+POST {{baseUrl}}/api/sendTextMessage
+Content-Type: application/json
+
+{
+  "message": "hello from REST Client"
+}
+
+### Send message (requires EVENT_HUB_CONN_STR + EVENT_HUB_NAME configured)
+POST {{baseUrl}}/api/sendBulkMessages
+Content-Type: application/json
+
+{
+  "message": "bulk message",
+  "count": 3
+}
