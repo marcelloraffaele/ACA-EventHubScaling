@@ -27,24 +27,36 @@ az eventhubs eventhub consumer-group create --eventhub-name $eventHubName `
                                             --resource-group $rg
 
 ################
+# create a storage account for the checkpointing
+$storageAccountName = "demoehscaling$rnd"
+az storage account create --name $storageAccountName `
+                          --resource-group $rg `
+                          --location $region `
+                          --sku Standard_LRS
+#blob
+$containerName = "ehcheckpoints"
+az storage container create --name $containerName `
+                            --account-name $storageAccountName
+
+################
 # create an azure container app
-az containerapp env create --name aca-eh-scaling-env `
+$acaEnvName = "aca-eh-scaling-env"
+$acaAppName = "eh-scaling-app"
+az containerapp env create --name $acaEnvName `
                             --resource-group $rg `
                             --location $region
 
-az containerapp create --name eh-producer-app `
+
+az containerapp create --name $acaAppName `
                        --resource-group $rg `
-                          --environment aca-eh-scaling-env `
-                            --image ghcr.io/aca-eventhubscaling/eh-producer:latest `
+                          --environment $acaEnvName `
+                            --image ghcr.io/marcelloraffaele/eh-consumer:main `
                             --cpu 0.5 `
                             --memory 1.0Gi `
-                            --min-replicas 1 `
-                            --max-replicas 10 `
-                            --env-vars EVENTHUB_CONNECTION_STRING="<YOUR_EVENTHUB_CONNECTION_STRING>" `
-                            --env-vars EVENTHUB_NAME=$eventHubName `
-                            --env-vars PRODUCER_DELAY_MS="100" `
+                            --min-replicas 0 `
+                            --max-replicas 3 `
                             --ingress 'external' `
-                            --target-port 80
+                            --target-port 8080
 # To enable scaling based on EventHub length, uncomment below lines and provide the right values
 #                            --scale-rule eventhub `
 #                            --scale-rule-metadata eventHubNamespace=$eventHubNamespace `
